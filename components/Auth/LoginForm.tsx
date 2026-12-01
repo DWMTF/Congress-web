@@ -12,6 +12,7 @@ export default function LoginForm() {
   const searchParams = useSearchParams();
   const nextUrl = searchParams.get("next");
   const authError = searchParams.get("error");
+  const resetSuccess = searchParams.get("reset") === "success";
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -77,6 +78,21 @@ export default function LoginForm() {
           autoComplete="current-password"
           required
         />
+
+        <div className="flex justify-end">
+          <Link
+            href="/forgot-password"
+            className="text-xs text-teal hover:underline font-medium"
+          >
+            Forgot password?
+          </Link>
+        </div>
+
+        {resetSuccess && !error && (
+          <p className="text-sm text-deep bg-teal/10 border border-teal/25 rounded-xl px-4 py-3">
+            Your password has been updated. Sign in with your new password.
+          </p>
+        )}
 
         {error && (
           <p className="text-sm text-red-500 bg-red-50 rounded-xl px-4 py-3">{error}</p>

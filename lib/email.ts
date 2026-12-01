@@ -308,3 +308,98 @@ export async function sendPartnershipInquiryConfirmation(
     throw new Error(`Resend confirmation email failed: ${error.message}`);
   }
 }
+
+export interface PasswordResetEmailParams {
+  to: string;
+  firstName?: string;
+  resetUrl: string;
+}
+
+function escapeHtml(value: string): string {
+  return value
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+/**
+ * Sends a branded password reset email with a single-use recovery link.
+ */
+export async function sendPasswordResetEmail(
+  params: PasswordResetEmailParams
+): Promise<void> {
+  const { client, from } = getResendClient();
+  const safeFirstName = params.firstName ? escapeHtml(params.firstName) : null;
+  const safeResetUrl = escapeHtml(params.resetUrl);
+  const greeting = safeFirstName ? `Dear ${safeFirstName},` : "Hello,";
+
+  const { error } = await client.emails.send({
+    from,
+    to: params.to,
+    subject: "Reset your password — Blue Mind Congress 2027",
+    html: `
+      <!DOCTYPE html>
+      <html lang="en">
+      <head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head>
+      <body style="margin:0;padding:0;background:#f5f5f0;font-family:system-ui,sans-serif;color:#1a3a4a;">
+        <table width="100%" cellpadding="0" cellspacing="0" style="padding:40px 16px;">
+          <tr><td align="center">
+            <table width="560" style="background:#ffffff;border-radius:12px;overflow:hidden;border:1px solid #e8e8e0;">
+              <!-- Header -->
+              <tr>
+                <td style="background:#0a4d68;padding:32px 40px;">
+                  <p style="margin:0;color:#3aafa9;font-size:11px;letter-spacing:2px;text-transform:uppercase;font-weight:600;">Blue Mind Congress 2027</p>
+                  <h1 style="margin:8px 0 0;color:#ffffff;font-size:22px;font-weight:600;">Password Reset Request</h1>
+                </td>
+              </tr>
+              <!-- Body -->
+              <tr>
+                <td style="padding:36px 40px;">
+                  <p style="margin:0 0 18px;font-size:15px;line-height:1.6;">
+                    ${greeting}<br><br>
+                    We received a request to reset the password for your <strong>Blue Mind Congress 2027</strong> account. Click the button below to choose a new password.
+                  </p>
+
+                  <table width="100%" cellpadding="0" cellspacing="0" style="margin:28px 0;">
+                    <tr>
+                      <td align="center">
+                        <a href="${safeResetUrl}"
+                           style="display:inline-block;background:#0a4d68;color:#ffffff;text-decoration:none;padding:14px 32px;border-radius:30px;font-size:14px;font-weight:600;">
+                          Reset Password
+                        </a>
+                      </td>
+                    </tr>
+                  </table>
+
+                  <p style="margin:0 0 16px;font-size:13px;color:#4a5568;line-height:1.6;">
+                    This link can only be used once and expires shortly for your security. If you did not request a password reset, you can safely ignore this email—your password will remain unchanged.
+                  </p>
+
+                  <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:14px 16px;margin-top:20px;">
+                    <p style="margin:0 0 6px;font-size:12px;color:#718096;font-weight:600;">Button not working? Copy and paste this link into your browser:</p>
+                    <p style="margin:0;font-size:12px;color:#0a4d68;word-break:break-all;">${safeResetUrl}</p>
+                  </div>
+                </td>
+              </tr>
+              <!-- Footer -->
+              <tr>
+                <td style="padding:20px 40px;background:#f8fafc;border-top:1px solid #e8e8e0;">
+                  <p style="margin:0;color:#94a3b8;font-size:12px;text-align:center;">
+                    Water &amp; Mountain Tourism Foundation · Blue Mind Congress 2027
+                  </p>
+                </td>
+              </tr>
+            </table>
+          </td></tr>
+        </table>
+      </body>
+      </html>
+    `,
+  });
+
+  if (error) {
+    throw new Error(`Resend password reset email failed: ${error.message}`);
+  }
+}

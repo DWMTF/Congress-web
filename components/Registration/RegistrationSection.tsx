@@ -4,6 +4,7 @@ import { useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { Check, Waves, Radio, AlertCircle, LogIn, UserPlus } from "lucide-react";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
 import StepProgress from "./StepProgress";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { GlassCard } from "@/components/ui/GlassCard";
@@ -226,6 +227,14 @@ export default function RegistrationSection() {
                       placeholder="Password"
                       autoComplete="current-password"
                     />
+                    <div className="flex justify-end">
+                      <Link
+                        href="/forgot-password"
+                        className="text-xs text-teal hover:underline font-medium"
+                      >
+                        Forgot password?
+                      </Link>
+                    </div>
                     {loginError && (
                       <div className="flex items-start gap-2 bg-red-50 border border-red-100 rounded-xl px-4 py-3">
                         <AlertCircle className="h-4 w-4 text-red-400 mt-0.5 shrink-0" />
