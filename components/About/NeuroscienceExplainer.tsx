@@ -13,6 +13,12 @@ const ICON_MAP: Record<string, LucideIcon> = {
   wind: Wind,
 };
 
+const GRID_CLASSES: Record<number, string> = {
+  1: "max-w-sm grid-cols-1",
+  2: "max-w-3xl sm:grid-cols-2",
+  3: "max-w-5xl sm:grid-cols-2 lg:grid-cols-3",
+};
+
 interface NeuroscienceExplainerProps {
   facts?: NeuroscienceFactData[] | null;
   heading?: {
@@ -33,6 +39,9 @@ export default function NeuroscienceExplainer({ facts, heading }: NeuroscienceEx
     return null;
   }
 
+  const gridClass =
+    GRID_CLASSES[validFacts.length] ?? "max-w-5xl sm:grid-cols-2 lg:grid-cols-4";
+
   return (
     <section className="relative w-full bg-paper py-16 md:py-20 px-6">
       <SectionHeading
@@ -43,7 +52,7 @@ export default function NeuroscienceExplainer({ facts, heading }: NeuroscienceEx
         className="mx-auto mb-10 md:mb-12"
       />
 
-      <div className="max-w-5xl mx-auto grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
+      <div className={`mx-auto grid gap-6 ${gridClass}`}>
         {validFacts.map((fact, i) => {
           const Icon =
             (fact.iconType && ICON_MAP[fact.iconType]) || Waves;
