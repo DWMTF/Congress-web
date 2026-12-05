@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { Check, Waves, Radio, AlertCircle, LogIn, UserPlus } from "lucide-react";
+import { Check, AlertCircle, LogIn, UserPlus } from "lucide-react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import StepProgress from "./StepProgress";
@@ -10,13 +10,10 @@ import { SectionHeading } from "@/components/ui/SectionHeading";
 import { GlassCard } from "@/components/ui/GlassCard";
 import { TextInput, PasswordInput } from "@/components/ui/FormField";
 import { Button } from "@/components/ui/Button";
-import { TICKET_PRICES } from "@/lib/payment/prices";
 
-type Attendance = "in-person" | "livestream" | null;
 type AuthMode = "choose" | "login" | "register";
 
 interface FormState {
-  attendance: Attendance;
   firstName: string;
   lastName: string;
   email: string;
@@ -31,17 +28,12 @@ const slideVariants = {
   exit: (direction: number) => ({ x: direction > 0 ? -60 : 60, opacity: 0 }),
 };
 
-function formatLKR(amount: number) {
-  return `LKR ${amount.toLocaleString("en-LK")}`;
-}
-
 export default function RegistrationSection() {
   const router = useRouter();
   const [authMode, setAuthMode] = useState<AuthMode>("choose");
   const [step, setStep] = useState(0);
   const [direction, setDirection] = useState(1);
   const [form, setForm] = useState<FormState>({
-    attendance: null,
     firstName: "",
     lastName: "",
     email: "",
@@ -73,7 +65,7 @@ export default function RegistrationSection() {
         setLoginError(data.error ?? "Invalid email or password.");
         return;
       }
-      router.push("/payment");
+      router.push("/checkout");
     } catch {
       setLoginError("Network error. Please try again.");
     } finally {
@@ -81,30 +73,25 @@ export default function RegistrationSection() {
     }
   }
 
-  const goNext = () => { setDirection(1); setStep((s) => Math.min(s + 1, 3)); };
+  const goNext = () => { setDirection(1); setStep((s) => Math.min(s + 1, 2)); };
   const goBack = () => { setError(""); setDirection(-1); setStep((s) => Math.max(s - 1, 0)); };
 
   const passwordsMatch = form.password === form.confirmPassword;
 
   const canProceed =
-    (step === 0 && form.attendance !== null) ||
-    (step === 1 &&
+    (step === 0 &&
       form.firstName.trim() !== "" &&
       form.lastName.trim() !== "" &&
       form.email.trim() !== "" &&
       form.password.length >= 8 &&
       passwordsMatch) ||
-    step === 2 ||
-    step === 3;
+    step === 1 ||
+    step === 2;
 
-  const price = form.attendance ? TICKET_PRICES[form.attendance] : 0;
-
-  /** Step 2 → 3: create account only, no payment */
   async function handleRegister() {
     setError("");
     setLoading(true);
     try {
-      // 1 — Create account
       const regRes = await fetch("/api/auth/register", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -114,7 +101,6 @@ export default function RegistrationSection() {
           firstName: form.firstName,
           lastName: form.lastName,
           organization: form.organization || undefined,
-          attendanceType: form.attendance,
         }),
       });
       const regData = await regRes.json();
@@ -123,7 +109,6 @@ export default function RegistrationSection() {
         return;
       }
 
-      // 2 — Auto-login
       const loginRes = await fetch("/api/auth/login", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -134,9 +119,8 @@ export default function RegistrationSection() {
         return;
       }
 
-      // 3 — Move to success step
       setDirection(1);
-      setStep(3);
+      setStep(2);
     } catch {
       setError("Network error. Please check your connection and try again.");
     } finally {
@@ -153,8 +137,8 @@ export default function RegistrationSection() {
 
       <SectionHeading
         eyebrow="Registration"
-        title="Reserve your place"
-        subtitle="Four short steps. No long forms, no clutter."
+        title="Create your account"
+        subtitle="Set up your account to complete your package checkout."
         align="center"
         className="relative mx-auto mb-10"
       />
@@ -177,7 +161,7 @@ export default function RegistrationSection() {
                     Do you have an account?
                   </h3>
                   <p className="text-sm text-deep/55 mb-8">
-                    Sign in to manage an existing registration, or create a new account to register.
+                    Sign in to continue to checkout, or create a new account to register.
                   </p>
                   <div className="grid sm:grid-cols-2 gap-4">
                     <button
@@ -194,7 +178,7 @@ export default function RegistrationSection() {
                     >
                       <UserPlus className="h-6 w-6 mb-4 text-teal" strokeWidth={1.75} />
                       <p className="font-medium text-deep mb-1">Create account</p>
-                      <p className="text-sm text-deep/55">Register for the Congress</p>
+                      <p className="text-sm text-deep/55">New to the Congress</p>
                     </button>
                   </div>
                 </>
@@ -211,7 +195,7 @@ export default function RegistrationSection() {
                   <h3 className="font-display font-semibold text-xl text-deep mb-2">
                     Welcome back
                   </h3>
-                  <p className="text-sm text-deep/55 mb-6">Sign in to manage your registration.</p>
+                  <p className="text-sm text-deep/55 mb-6">Sign in to continue to checkout.</p>
                   <form onSubmit={handleLogin} className="space-y-4" noValidate>
                     <TextInput
                       value={loginEmail}
@@ -268,7 +252,7 @@ export default function RegistrationSection() {
             exit={{ opacity: 0, y: -16 }}
             transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
           >
-            {step < 3 && (
+            {step < 2 && (
               <div className="flex items-center justify-center mb-8">
                 <button
                   onClick={() => { setError(""); setAuthMode("choose"); }}
@@ -286,48 +270,10 @@ export default function RegistrationSection() {
                 <div className="flex-1">
                   <AnimatePresence mode="wait" custom={direction}>
 
-                    {/* ── Step 0: Attendance ────────────────────── */}
+                    {/* ── Step 0: Personal details ──────────────── */}
                     {step === 0 && (
                       <motion.div
                         key="step-0"
-                        custom={direction}
-                        variants={slideVariants}
-                        initial="enter" animate="center" exit="exit"
-                        transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
-                      >
-                        <h3 className="font-display font-semibold text-xl text-deep mb-6">
-                          How will you join us?
-                        </h3>
-                        <div className="grid sm:grid-cols-2 gap-4">
-                          {[
-                            { id: "in-person" as const, icon: Waves, title: "In Person", desc: "Join us on the riverbank for the full Congress experience.", price: TICKET_PRICES["in-person"] },
-                            { id: "livestream" as const, icon: Radio, title: "Livestream", desc: "Attend every keynote and panel from wherever you are.", price: TICKET_PRICES["livestream"] },
-                          ].map((option) => (
-                            <button
-                              key={option.id}
-                              onClick={() => setForm((f) => ({ ...f, attendance: option.id }))}
-                              className={`text-left rounded-2xl border p-6 transition-all duration-300 ${
-                                form.attendance === option.id
-                                  ? "border-teal bg-teal/[0.06] shadow-[0_0_0_1px_rgba(58,175,169,0.3)]"
-                                  : "border-deep/10 hover:border-deep/25 bg-white"
-                              }`}
-                            >
-                              <option.icon className={`h-6 w-6 mb-4 ${form.attendance === option.id ? "text-teal" : "text-deep/50"}`} strokeWidth={1.75} />
-                              <p className="font-medium text-deep mb-1">{option.title}</p>
-                              <p className="text-sm text-deep/60 mb-3">{option.desc}</p>
-                              <p className={`text-sm font-semibold ${form.attendance === option.id ? "text-teal" : "text-deep/50"}`}>
-                                {formatLKR(option.price)}
-                              </p>
-                            </button>
-                          ))}
-                        </div>
-                      </motion.div>
-                    )}
-
-                    {/* ── Step 1: Personal details ──────────────── */}
-                    {step === 1 && (
-                      <motion.div
-                        key="step-1"
                         custom={direction}
                         variants={slideVariants}
                         initial="enter" animate="center" exit="exit"
@@ -388,10 +334,10 @@ export default function RegistrationSection() {
                       </motion.div>
                     )}
 
-                    {/* ── Step 2: Review ────────────────────────── */}
-                    {step === 2 && (
+                    {/* ── Step 1: Review ────────────────────────── */}
+                    {step === 1 && (
                       <motion.div
-                        key="step-2"
+                        key="step-1"
                         custom={direction}
                         variants={slideVariants}
                         initial="enter" animate="center" exit="exit"
@@ -402,17 +348,13 @@ export default function RegistrationSection() {
                         </h3>
                         <dl className="space-y-4">
                           {[
-                            { label: "Attendance", value: form.attendance === "in-person" ? "In Person" : "Livestream" },
                             { label: "Name", value: `${form.firstName} ${form.lastName}`.trim() || "—" },
                             { label: "Email", value: form.email || "—" },
                             { label: "Organization", value: form.organization || "—" },
-                            { label: "Registration fee", value: formatLKR(price) },
                           ].map((row) => (
                             <div key={row.label} className="flex items-center justify-between border-b border-deep/10 pb-4">
                               <dt className="text-sm text-deep/55">{row.label}</dt>
-                              <dd className={`font-medium ${row.label === "Registration fee" ? "text-teal" : "text-deep"}`}>
-                                {row.value}
-                              </dd>
+                              <dd className="font-medium text-deep">{row.value}</dd>
                             </div>
                           ))}
                         </dl>
@@ -426,10 +368,10 @@ export default function RegistrationSection() {
                       </motion.div>
                     )}
 
-                    {/* ── Step 3: Account created ───────────────── */}
-                    {step === 3 && (
+                    {/* ── Step 2: Account created ───────────────── */}
+                    {step === 2 && (
                       <motion.div
-                        key="step-3"
+                        key="step-2"
                         custom={direction}
                         variants={slideVariants}
                         initial="enter" animate="center" exit="exit"
@@ -443,10 +385,10 @@ export default function RegistrationSection() {
                           Account created!
                         </h3>
                         <p className="text-deep/60 max-w-sm mb-8">
-                          Your account is ready. Complete your payment to confirm your seat at the Congress.
+                          Your account is ready. Proceed to checkout to complete your package registration.
                         </p>
-                        <Button onClick={() => router.push("/payment")} className="px-8">
-                          Complete payment →
+                        <Button onClick={() => router.push("/checkout")} className="px-8">
+                          Go to checkout →
                         </Button>
                         <button
                           type="button"
@@ -460,8 +402,8 @@ export default function RegistrationSection() {
                   </AnimatePresence>
                 </div>
 
-                {/* Nav buttons (steps 0–2) */}
-                {step < 3 && (
+                {/* Nav buttons (steps 0–1) */}
+                {step < 2 && (
                   <div className="flex items-center justify-between mt-10 pt-6 border-t border-deep/10">
                     <button
                       onClick={goBack}
@@ -471,15 +413,13 @@ export default function RegistrationSection() {
                       ← Back
                     </button>
 
-                    {/* Steps 0 & 1: just advance */}
-                    {step < 2 && (
+                    {step === 0 && (
                       <Button onClick={goNext} disabled={!canProceed} className="px-6 py-3 text-sm">
                         Continue
                       </Button>
                     )}
 
-                    {/* Step 2: submit registration */}
-                    {step === 2 && (
+                    {step === 1 && (
                       <Button onClick={handleRegister} disabled={loading} className="px-6 py-3 text-sm">
                         {loading ? "Creating account…" : "Create account"}
                       </Button>

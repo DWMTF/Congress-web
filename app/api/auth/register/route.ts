@@ -1,13 +1,12 @@
 /**
  * POST /api/auth/register
  * Creates a Supabase auth user and a registration record.
- * Body: { email, password, firstName, lastName, organization?, attendanceType }
+ * Body: { email, password, firstName, lastName, organization? }
  */
 
 import { NextRequest, NextResponse } from "next/server";
 import { createServiceClient } from "@/lib/supabase/server";
 import { logger } from "@/lib/logger";
-import { TICKET_PRICES } from "@/lib/payment/prices";
 
 function ipFrom(req: NextRequest): string {
   return (
@@ -27,7 +26,6 @@ export async function POST(req: NextRequest) {
     firstName: string;
     lastName: string;
     organization?: string;
-    attendanceType: "in-person" | "livestream";
   };
 
   try {
@@ -36,27 +34,23 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "Invalid JSON body" }, { status: 400 });
   }
 
-  const { email, password, firstName, lastName, organization, attendanceType } = body;
+  const { email, password, firstName, lastName, organization } = body;
 
   // ── Validate ──────────────────────────────────────────────────
-  if (!email || !password || !firstName || !lastName || !attendanceType) {
+  if (!email || !password || !firstName || !lastName) {
     return NextResponse.json({ error: "Missing required fields" }, { status: 400 });
-  }
-  if (!["in-person", "livestream"].includes(attendanceType)) {
-    return NextResponse.json({ error: "Invalid attendanceType" }, { status: 400 });
   }
   if (password.length < 8) {
     return NextResponse.json({ error: "Password must be at least 8 characters" }, { status: 400 });
   }
 
   const supabase = createServiceClient();
-  const amount = TICKET_PRICES[attendanceType];
 
   // ── Create auth user ──────────────────────────────────────────
   const { data: authData, error: authError } = await supabase.auth.admin.createUser({
     email,
     password,
-    email_confirm: true, // pre-confirm so users can log in immediately; we send our own email via Resend
+    email_confirm: true,
     user_metadata: { first_name: firstName, last_name: lastName },
   });
 
@@ -67,7 +61,6 @@ export async function POST(req: NextRequest) {
       userAgent: ua,
     });
 
-    // Return a user-friendly message (don't leak internal details)
     const isEmailTaken = authError.message.toLowerCase().includes("already");
     return NextResponse.json(
       { error: isEmailTaken ? "An account with this email already exists." : "Registration failed. Please try again." },
@@ -82,19 +75,16 @@ export async function POST(req: NextRequest) {
     .from("registrations")
     .insert({
       user_id: userId,
-      attendance_type: attendanceType,
       first_name: firstName,
       last_name: lastName,
       email,
       organization: organization ?? null,
       status: "pending",
-      amount_lkr: amount,
     })
     .select("id")
     .single();
 
   if (regError) {
-    // Roll back: delete the auth user to avoid orphaned accounts
     await supabase.auth.admin.deleteUser(userId);
 
     await logger.error("AUTH_REGISTER", `Failed to insert registration for user ${userId}`, {
@@ -111,14 +101,13 @@ export async function POST(req: NextRequest) {
 
   await logger.info("AUTH_REGISTER", `New registration created`, {
     registrationId: regData.id,
-    metadata: { email, attendanceType, amountLkr: amount },
+    metadata: { email },
     ipAddress: ip,
     userAgent: ua,
   });
 
   return NextResponse.json({
     registrationId: regData.id,
-    amountLkr: amount,
-    message: "Registration created. Proceed to payment.",
+    message: "Registration created. Proceed to checkout.",
   });
 }

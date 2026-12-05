@@ -1,17 +1,15 @@
 /**
  * POST /api/payment/initiate
- * Creates an OnePay checkout link for an existing registration.
- * Body: { registrationId }
+ * Saves selected packages and creates an OnePay checkout link.
+ * Body: { registrationId, items: CartItem[] }
  * Returns: { redirectUrl }
  */
 
 import { NextRequest, NextResponse } from "next/server";
 import { createClient, createServiceClient } from "@/lib/supabase/server";
 import { logger } from "@/lib/logger";
-import {
-  createCheckoutLink,
-  generateReference,
-} from "@/lib/payment/onepay";
+import { createCheckoutLink, generateReference } from "@/lib/payment/onepay";
+import type { CartItem } from "@/lib/cart/types";
 
 function ipFrom(req: NextRequest): string {
   return (
@@ -33,16 +31,33 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
-  let body: { registrationId: string };
+  let body: { registrationId: string; items: CartItem[] };
   try {
     body = await req.json();
   } catch {
     return NextResponse.json({ error: "Invalid JSON body" }, { status: 400 });
   }
 
-  const { registrationId } = body;
+  const { registrationId, items } = body;
+
   if (!registrationId) {
     return NextResponse.json({ error: "registrationId is required" }, { status: 400 });
+  }
+  if (!Array.isArray(items) || items.length === 0) {
+    return NextResponse.json({ error: "At least one package must be selected" }, { status: 400 });
+  }
+
+  // ── Validate items ────────────────────────────────────────────
+  for (const item of items) {
+    if (!item.packageId || !item.tierId || !item.packageName || !item.tierName) {
+      return NextResponse.json({ error: "Invalid cart item" }, { status: 400 });
+    }
+    if (typeof item.quantity !== "number" || item.quantity < 1 || item.quantity > 10) {
+      return NextResponse.json({ error: "Invalid quantity" }, { status: 400 });
+    }
+    if (typeof item.unitPriceLkr !== "number" || item.unitPriceLkr < 0) {
+      return NextResponse.json({ error: "Invalid price" }, { status: 400 });
+    }
   }
 
   const service = createServiceClient();
@@ -52,7 +67,7 @@ export async function POST(req: NextRequest) {
     .from("registrations")
     .select("*")
     .eq("id", registrationId)
-    .eq("user_id", user.id)           // ownership check
+    .eq("user_id", user.id)
     .single();
 
   if (regError || !reg) {
@@ -69,6 +84,40 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "This registration is already paid" }, { status: 409 });
   }
 
+  // ── Calculate total ───────────────────────────────────────────
+  const totalLkr = items.reduce((sum, item) => sum + item.unitPriceLkr * item.quantity, 0);
+
+  // ── Save package selections (idempotent) ──────────────────────
+  await service.from("registration_packages").delete().eq("registration_id", registrationId);
+
+  const { error: pkgError } = await service.from("registration_packages").insert(
+    items.map((item) => ({
+      registration_id: registrationId,
+      package_id: item.packageId,
+      tier_id: item.tierId,
+      package_name: item.packageName,
+      tier_name: item.tierName,
+      quantity: item.quantity,
+      unit_price_lkr: item.unitPriceLkr,
+    }))
+  );
+
+  if (pkgError) {
+    await logger.error("PAYMENT_INITIATE", "Failed to save registration packages", {
+      registrationId,
+      metadata: { error: pkgError.message },
+      ipAddress: ip,
+      userAgent: ua,
+    });
+    return NextResponse.json({ error: "Could not save package selection" }, { status: 500 });
+  }
+
+  // ── Update registration total ─────────────────────────────────
+  await service
+    .from("registrations")
+    .update({ amount_lkr: totalLkr })
+    .eq("id", registrationId);
+
   // ── Build redirect URL ────────────────────────────────────────
   const baseUrl = process.env.NEXT_PUBLIC_BASE_URL;
   const reference = generateReference();
@@ -80,7 +129,7 @@ export async function POST(req: NextRequest) {
     .insert({
       registration_id: registrationId,
       reference,
-      amount_lkr: reg.amount_lkr,
+      amount_lkr: totalLkr,
       currency: "LKR",
       status: "initiated",
     })
@@ -100,7 +149,7 @@ export async function POST(req: NextRequest) {
   await logger.info("PAYMENT_INITIATE", "Payment record created, calling OnePay", {
     paymentId: payment.id,
     registrationId,
-    metadata: { reference, amountLkr: reg.amount_lkr },
+    metadata: { reference, totalLkr, itemCount: items.length },
     ipAddress: ip,
     userAgent: ua,
   });
@@ -108,14 +157,13 @@ export async function POST(req: NextRequest) {
   // ── Call OnePay ───────────────────────────────────────────────
   let checkoutResult;
   try {
-    // Split full name for OnePay (first / last)
     checkoutResult = await createCheckoutLink({
       reference,
-      amount: Number(reg.amount_lkr),
+      amount: totalLkr,
       customerFirstName: reg.first_name,
       customerLastName: reg.last_name,
       customerEmail: reg.email,
-      customerPhone: "+94000000000",  // Replace with actual phone field if you add it
+      customerPhone: "+94000000000",
       redirectUrl,
       additionalData: `registrationId:${registrationId}`,
     });
@@ -130,11 +178,7 @@ export async function POST(req: NextRequest) {
       userAgent: ua,
     });
 
-    // Mark payment as failed
-    await service
-      .from("payments")
-      .update({ status: "failed" })
-      .eq("id", payment.id);
+    await service.from("payments").update({ status: "failed" }).eq("id", payment.id);
 
     return NextResponse.json({ error: "Payment gateway error. Please try again." }, { status: 502 });
   }

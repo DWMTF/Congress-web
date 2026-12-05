@@ -4,12 +4,14 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState, useCallback } from "react";
-import { ChevronDown, LogOut, CreditCard, LayoutDashboard, Radio, PenTool } from "lucide-react";
+import { ChevronDown, LogOut, CreditCard, LayoutDashboard, Radio, PenTool, ShoppingCart } from "lucide-react";
+import { useCart } from "@/lib/cart/context";
 import type { AuthChangeEvent, Session } from "@supabase/supabase-js";
 import { createClient } from "@/lib/supabase/client";
 
 const NAV_LINKS = [
   { label: "About", href: "/#about", hideOn: ["/register", "/press", "/admin", "/sponsorship"] },
+  { label: "Packages", href: "/packages" },
   { label: "Sponsorship", href: "/sponsorship" },
   { label: "Downloads", href: "/press" },
   { label: "Contact", href: "#contact" },
@@ -24,6 +26,7 @@ export default function Navbar({ title, logoUrl }: NavbarProps = {}) {
   const pathname = usePathname();
   const router = useRouter();
   const supabase = createClient();
+  const { itemCount } = useCart();
 
   const [userEmail, setUserEmail] = useState<string | null>(null);
   const [isAdmin, setIsAdmin] = useState(false);
@@ -153,96 +156,113 @@ export default function Navbar({ title, logoUrl }: NavbarProps = {}) {
         ))}
       </div>
 
-      {/* Auth button */}
-      {loadingAuth ? (
-        <div className="h-9 w-28 animate-pulse rounded-full bg-deep/[0.04]" aria-hidden />
-      ) : !isLoggedIn ? (
-        <div className="flex items-center gap-3">
-          <Link
-            href="/login"
-            className="text-sm font-medium text-deep/80 hover:text-deep transition-colors px-3 py-2"
-          >
-            Sign In
-          </Link>
-          <Link
-            href="/register"
-            className="rounded-full bg-deep text-paper text-sm font-medium px-5 py-2.5 hover:bg-deep/90 transition-colors shadow-sm"
-          >
-            Register
-          </Link>
-        </div>
-      ) : (
-        <div ref={menuRef} className="relative">
-          <button
-            onClick={() => setMenuOpen((o) => !o)}
-            className="flex items-center gap-2 rounded-full bg-deep/[0.06] border border-deep/10 text-sm font-medium text-deep px-4 py-2 hover:bg-deep/10 transition-colors"
-          >
-            <span className="h-6 w-6 rounded-full bg-teal/20 flex items-center justify-center text-teal text-xs font-bold">
-              {userEmail ? userEmail[0].toUpperCase() : "U"}
+      {/* Cart + Auth */}
+      <div className="flex items-center gap-3">
+        {/* Cart icon */}
+        <button
+          onClick={() => window.dispatchEvent(new Event("dwmtf:open-cart"))}
+          className="relative flex h-9 w-9 items-center justify-center rounded-full hover:bg-deep/5 transition-colors"
+          aria-label="Open cart"
+        >
+          <ShoppingCart className="h-5 w-5 text-deep/70" strokeWidth={1.75} />
+          {itemCount > 0 && (
+            <span className="absolute -top-0.5 -right-0.5 flex h-4 w-4 items-center justify-center rounded-full bg-teal text-[10px] font-bold text-white">
+              {itemCount > 9 ? "9+" : itemCount}
             </span>
-            <span className="hidden sm:block max-w-[140px] truncate">{userEmail}</span>
-            {isAdmin && (
-              <span className="hidden sm:inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-semibold bg-teal/20 text-teal uppercase tracking-wide">
-                Admin
-              </span>
-            )}
-            <ChevronDown className={`h-3.5 w-3.5 text-deep/50 transition-transform ${menuOpen ? "rotate-180" : ""}`} />
-          </button>
-
-          {menuOpen && (
-            <div className="absolute right-0 mt-2 w-56 rounded-2xl border border-deep/10 bg-white shadow-xl shadow-deep/5 overflow-hidden z-50">
-              {isAdmin && (
-                <>
-                  <Link
-                    href="/admin"
-                    onClick={() => setMenuOpen(false)}
-                    className="flex items-center gap-3 px-4 py-3 text-sm font-medium text-teal hover:bg-teal/[0.08] transition-colors"
-                  >
-                    <LayoutDashboard className="h-4 w-4 text-teal shrink-0" />
-                    Admin Dashboard
-                  </Link>
-                  <a
-                    href="/studio"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    onClick={() => setMenuOpen(false)}
-                    className="flex items-center gap-3 px-4 py-3 text-sm font-medium text-teal hover:bg-teal/[0.08] transition-colors"
-                  >
-                    <PenTool className="h-4 w-4 text-teal shrink-0" />
-                    Content CMS (Studio)
-                  </a>
-                  <div className="border-t border-deep/10" />
-                </>
-              )}
-
-              <Link
-                href="/watch"
-                onClick={() => setMenuOpen(false)}
-                className="flex items-center gap-3 px-4 py-3 text-sm text-deep/80 hover:bg-teal/[0.06] hover:text-deep transition-colors"
-              >
-                <Radio className="h-4 w-4 text-teal shrink-0" />
-                Live Stream
-              </Link>
-              <Link
-                href="/payment"
-                onClick={() => setMenuOpen(false)}
-                className="flex items-center gap-3 px-4 py-3 text-sm text-deep/80 hover:bg-teal/[0.06] hover:text-deep transition-colors"
-              >
-                <CreditCard className="h-4 w-4 text-teal shrink-0" />
-                My Registration
-              </Link>
-              <div className="border-t border-deep/10" />
-              <button
-                onClick={handleLogout}
-                className="w-full flex items-center gap-3 px-4 py-3 text-sm text-deep/80 hover:bg-red-50 hover:text-red-600 transition-colors"
-              >
-                <LogOut className="h-4 w-4 shrink-0" />
-                Sign out
-              </button>
-            </div>
           )}
-        </div>
-      )}
+        </button>
+
+        {/* Auth */}
+        {loadingAuth ? (
+          <div className="h-9 w-28 animate-pulse rounded-full bg-deep/[0.04]" aria-hidden />
+        ) : !isLoggedIn ? (
+          <div className="flex items-center gap-3">
+            <Link
+              href="/login"
+              className="text-sm font-medium text-deep/80 hover:text-deep transition-colors px-3 py-2"
+            >
+              Sign In
+            </Link>
+            <Link
+              href="/packages"
+              className="rounded-full bg-deep text-paper text-sm font-medium px-5 py-2.5 hover:bg-deep/90 transition-colors shadow-sm"
+            >
+              Register
+            </Link>
+          </div>
+        ) : (
+          <div ref={menuRef} className="relative">
+            <button
+              onClick={() => setMenuOpen((o) => !o)}
+              className="flex items-center gap-2 rounded-full bg-deep/[0.06] border border-deep/10 text-sm font-medium text-deep px-4 py-2 hover:bg-deep/10 transition-colors"
+            >
+              <span className="h-6 w-6 rounded-full bg-teal/20 flex items-center justify-center text-teal text-xs font-bold">
+                {userEmail ? userEmail[0].toUpperCase() : "U"}
+              </span>
+              <span className="hidden sm:block max-w-[140px] truncate">{userEmail}</span>
+              {isAdmin && (
+                <span className="hidden sm:inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-semibold bg-teal/20 text-teal uppercase tracking-wide">
+                  Admin
+                </span>
+              )}
+              <ChevronDown className={`h-3.5 w-3.5 text-deep/50 transition-transform ${menuOpen ? "rotate-180" : ""}`} />
+            </button>
+
+            {menuOpen && (
+              <div className="absolute right-0 mt-2 w-56 rounded-2xl border border-deep/10 bg-white shadow-xl shadow-deep/5 overflow-hidden z-50">
+                {isAdmin && (
+                  <>
+                    <Link
+                      href="/admin"
+                      onClick={() => setMenuOpen(false)}
+                      className="flex items-center gap-3 px-4 py-3 text-sm font-medium text-teal hover:bg-teal/[0.08] transition-colors"
+                    >
+                      <LayoutDashboard className="h-4 w-4 text-teal shrink-0" />
+                      Admin Dashboard
+                    </Link>
+                    <a
+                      href="/studio"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      onClick={() => setMenuOpen(false)}
+                      className="flex items-center gap-3 px-4 py-3 text-sm font-medium text-teal hover:bg-teal/[0.08] transition-colors"
+                    >
+                      <PenTool className="h-4 w-4 text-teal shrink-0" />
+                      Content CMS (Studio)
+                    </a>
+                    <div className="border-t border-deep/10" />
+                  </>
+                )}
+
+                <Link
+                  href="/watch"
+                  onClick={() => setMenuOpen(false)}
+                  className="flex items-center gap-3 px-4 py-3 text-sm text-deep/80 hover:bg-teal/[0.06] hover:text-deep transition-colors"
+                >
+                  <Radio className="h-4 w-4 text-teal shrink-0" />
+                  Live Stream
+                </Link>
+                <Link
+                  href="/packages"
+                  onClick={() => setMenuOpen(false)}
+                  className="flex items-center gap-3 px-4 py-3 text-sm text-deep/80 hover:bg-teal/[0.06] hover:text-deep transition-colors"
+                >
+                  <CreditCard className="h-4 w-4 text-teal shrink-0" />
+                  Packages
+                </Link>
+                <div className="border-t border-deep/10" />
+                <button
+                  onClick={handleLogout}
+                  className="w-full flex items-center gap-3 px-4 py-3 text-sm text-deep/80 hover:bg-red-50 hover:text-red-600 transition-colors"
+                >
+                  <LogOut className="h-4 w-4 shrink-0" />
+                  Sign out
+                </button>
+              </div>
+            )}
+          </div>
+        )}
+      </div>
     </nav>
   );
 }
