@@ -2,7 +2,7 @@
 
 import { motion } from "framer-motion";
 
-const STEPS = ["Attendance", "Details", "Confirm", "Payment"];
+const STEPS = ["Details", "Confirm", "Done"];
 
 export default function StepProgress({ current }: { current: number }) {
   return (
