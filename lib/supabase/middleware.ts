@@ -32,8 +32,21 @@ export async function updateSession(request: NextRequest) {
   try {
     const {
       data: { user: authUser },
+      error,
     } = await supabase.auth.getUser();
     user = authUser;
+
+    if (
+      error &&
+      (error.code === "refresh_token_not_found" || error.code === "invalid_refresh_token")
+    ) {
+      request.cookies.getAll().forEach((cookie) => {
+        if (cookie.name.startsWith("sb-") && cookie.name.includes("-auth-token")) {
+          request.cookies.delete(cookie.name);
+          supabaseResponse.cookies.delete(cookie.name);
+        }
+      });
+    }
   } catch {
     user = null;
   }
