@@ -184,7 +184,7 @@ export default function Navbar({ title, logoUrl }: NavbarProps = {}) {
               Sign In
             </Link>
             <Link
-              href="/packages"
+              href="/register"
               className="rounded-full bg-deep text-paper text-sm font-medium px-5 py-2.5 hover:bg-deep/90 transition-colors shadow-sm"
             >
               Register

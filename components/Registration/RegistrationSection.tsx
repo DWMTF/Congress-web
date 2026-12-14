@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { Check, AlertCircle, LogIn, UserPlus } from "lucide-react";
+import { Check, AlertCircle } from "lucide-react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import StepProgress from "./StepProgress";
@@ -10,8 +10,9 @@ import { SectionHeading } from "@/components/ui/SectionHeading";
 import { GlassCard } from "@/components/ui/GlassCard";
 import { TextInput, PasswordInput } from "@/components/ui/FormField";
 import { Button } from "@/components/ui/Button";
+import { useCart } from "@/lib/cart/context";
 
-type AuthMode = "choose" | "login" | "register";
+type AuthMode = "login" | "register";
 
 interface FormState {
   firstName: string;
@@ -30,7 +31,9 @@ const slideVariants = {
 
 export default function RegistrationSection() {
   const router = useRouter();
-  const [authMode, setAuthMode] = useState<AuthMode>("choose");
+  const { items } = useCart();
+  const hasCartItems = items.length > 0;
+  const [authMode, setAuthMode] = useState<AuthMode>("register");
   const [step, setStep] = useState(0);
   const [direction, setDirection] = useState(1);
   const [form, setForm] = useState<FormState>({
@@ -65,7 +68,8 @@ export default function RegistrationSection() {
         setLoginError(data.error ?? "Invalid email or password.");
         return;
       }
-      router.push("/checkout");
+      router.push(hasCartItems ? "/checkout" : "/");
+      router.refresh();
     } catch {
       setLoginError("Network error. Please try again.");
     } finally {
@@ -121,6 +125,7 @@ export default function RegistrationSection() {
 
       setDirection(1);
       setStep(2);
+      router.refresh();
     } catch {
       setError("Network error. Please check your connection and try again.");
     } finally {
@@ -137,17 +142,25 @@ export default function RegistrationSection() {
 
       <SectionHeading
         eyebrow="Registration"
-        title="Create your account"
-        subtitle="Set up your account to complete your package checkout."
+        title={authMode === "login" ? "Sign in" : "Create your account"}
+        subtitle={
+          authMode === "login"
+            ? hasCartItems
+              ? "Sign in to continue to checkout."
+              : "Sign in to your Congress account."
+            : hasCartItems
+              ? "Set up your account to complete your package checkout."
+              : "Register for the Congress. You can browse and buy packages anytime later."
+        }
         align="center"
         className="relative mx-auto mb-10"
       />
 
-      {/* ── Gate + login ───────────────────────────────────────── */}
+      {/* ── Sign in view ───────────────────────────────────────── */}
       <AnimatePresence mode="wait">
-        {authMode !== "register" && (
+        {authMode === "login" && (
           <motion.div
-            key={authMode}
+            key="login-flow"
             initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -16 }}
@@ -155,88 +168,57 @@ export default function RegistrationSection() {
             className="relative max-w-xl mx-auto mb-4"
           >
             <GlassCard className="p-8 md:p-12">
-              {authMode === "choose" && (
-                <>
-                  <h3 className="font-display font-semibold text-xl text-deep mb-2">
-                    Do you have an account?
-                  </h3>
-                  <p className="text-sm text-deep/55 mb-8">
-                    Sign in to continue to checkout, or create a new account to register.
-                  </p>
-                  <div className="grid sm:grid-cols-2 gap-4">
-                    <button
-                      onClick={() => setAuthMode("login")}
-                      className="text-left rounded-2xl border border-deep/10 hover:border-teal/50 bg-white hover:bg-teal/[0.03] p-6 transition-all duration-300 group"
-                    >
-                      <LogIn className="h-6 w-6 mb-4 text-deep/40 group-hover:text-teal transition-colors" strokeWidth={1.75} />
-                      <p className="font-medium text-deep mb-1">Sign in</p>
-                      <p className="text-sm text-deep/55">I already have an account</p>
-                    </button>
-                    <button
-                      onClick={() => setAuthMode("register")}
-                      className="text-left rounded-2xl border border-teal bg-teal/[0.06] shadow-[0_0_0_1px_rgba(58,175,169,0.3)] p-6 transition-all duration-300"
-                    >
-                      <UserPlus className="h-6 w-6 mb-4 text-teal" strokeWidth={1.75} />
-                      <p className="font-medium text-deep mb-1">Create account</p>
-                      <p className="text-sm text-deep/55">New to the Congress</p>
-                    </button>
-                  </div>
-                </>
-              )}
-
-              {authMode === "login" && (
-                <>
-                  <button
-                    onClick={() => { setLoginError(""); setAuthMode("choose"); }}
-                    className="text-sm text-deep/50 hover:text-deep transition-colors mb-6 inline-flex items-center gap-1"
+              <button
+                onClick={() => { setLoginError(""); setAuthMode("register"); }}
+                className="text-sm text-deep/50 hover:text-deep transition-colors mb-6 inline-flex items-center gap-1"
+              >
+                ← Back to registration
+              </button>
+              <h3 className="font-display font-semibold text-xl text-deep mb-2">
+                Welcome back
+              </h3>
+              <p className="text-sm text-deep/55 mb-6">
+                {hasCartItems ? "Sign in to continue to checkout." : "Sign in to your Congress account."}
+              </p>
+              <form onSubmit={handleLogin} className="space-y-4" noValidate>
+                <TextInput
+                  value={loginEmail}
+                  onChange={(e) => setLoginEmail(e.target.value)}
+                  placeholder="Email address"
+                  type="email"
+                  autoComplete="email"
+                  required
+                />
+                <PasswordInput
+                  value={loginPassword}
+                  onChange={(e) => setLoginPassword(e.target.value)}
+                  placeholder="Password"
+                  autoComplete="current-password"
+                />
+                <div className="flex justify-end">
+                  <Link
+                    href="/forgot-password"
+                    className="text-xs text-teal hover:underline font-medium"
                   >
-                    ← Back
-                  </button>
-                  <h3 className="font-display font-semibold text-xl text-deep mb-2">
-                    Welcome back
-                  </h3>
-                  <p className="text-sm text-deep/55 mb-6">Sign in to continue to checkout.</p>
-                  <form onSubmit={handleLogin} className="space-y-4" noValidate>
-                    <TextInput
-                      value={loginEmail}
-                      onChange={(e) => setLoginEmail(e.target.value)}
-                      placeholder="Email address"
-                      type="email"
-                      autoComplete="email"
-                      required
-                    />
-                    <PasswordInput
-                      value={loginPassword}
-                      onChange={(e) => setLoginPassword(e.target.value)}
-                      placeholder="Password"
-                      autoComplete="current-password"
-                    />
-                    <div className="flex justify-end">
-                      <Link
-                        href="/forgot-password"
-                        className="text-xs text-teal hover:underline font-medium"
-                      >
-                        Forgot password?
-                      </Link>
-                    </div>
-                    {loginError && (
-                      <div className="flex items-start gap-2 bg-red-50 border border-red-100 rounded-xl px-4 py-3">
-                        <AlertCircle className="h-4 w-4 text-red-400 mt-0.5 shrink-0" />
-                        <p className="text-sm text-red-600">{loginError}</p>
-                      </div>
-                    )}
-                    <Button type="submit" disabled={loginLoading} className="w-full py-3">
-                      {loginLoading ? "Signing in…" : "Sign in"}
-                    </Button>
-                  </form>
-                  <p className="mt-5 text-xs text-deep/40 text-center">
-                    Don&apos;t have an account?{" "}
-                    <button onClick={() => setAuthMode("register")} className="text-teal hover:underline font-medium">
-                      Register here
-                    </button>
-                  </p>
-                </>
-              )}
+                    Forgot password?
+                  </Link>
+                </div>
+                {loginError && (
+                  <div className="flex items-start gap-2 bg-red-50 border border-red-100 rounded-xl px-4 py-3">
+                    <AlertCircle className="h-4 w-4 text-red-400 mt-0.5 shrink-0" />
+                    <p className="text-sm text-red-600">{loginError}</p>
+                  </div>
+                )}
+                <Button type="submit" disabled={loginLoading} className="w-full py-3">
+                  {loginLoading ? "Signing in…" : "Sign in"}
+                </Button>
+              </form>
+              <p className="mt-5 text-xs text-deep/40 text-center">
+                Don&apos;t have an account?{" "}
+                <button onClick={() => setAuthMode("register")} className="text-teal hover:underline font-medium">
+                  Register here
+                </button>
+              </p>
             </GlassCard>
           </motion.div>
         )}
@@ -255,10 +237,10 @@ export default function RegistrationSection() {
             {step < 2 && (
               <div className="flex items-center justify-center mb-8">
                 <button
-                  onClick={() => { setError(""); setAuthMode("choose"); }}
+                  onClick={() => { setError(""); setAuthMode("login"); }}
                   className="text-sm text-deep/50 hover:text-deep transition-colors inline-flex items-center gap-1"
                 >
-                  ← Already have an account? Sign in
+                  Already have an account? Sign in →
                 </button>
               </div>
             )}
@@ -385,18 +367,37 @@ export default function RegistrationSection() {
                           Account created!
                         </h3>
                         <p className="text-deep/60 max-w-sm mb-8">
-                          Your account is ready. Proceed to checkout to complete your package registration.
+                          {hasCartItems
+                            ? "Your account is ready. Proceed to checkout to complete your package registration."
+                            : "Your account is ready. You can browse and purchase Congress packages whenever you're ready."}
                         </p>
-                        <Button onClick={() => router.push("/checkout")} className="px-8">
-                          Go to checkout →
-                        </Button>
-                        <button
-                          type="button"
-                          onClick={() => router.push("/")}
-                          className="mt-4 text-xs font-medium text-deep/50 hover:text-deep hover:underline underline-offset-4 transition-colors cursor-pointer"
-                        >
-                          I&apos;ll pay later
-                        </button>
+                        {hasCartItems ? (
+                          <>
+                            <Button onClick={() => router.push("/checkout")} className="px-8">
+                              Go to checkout →
+                            </Button>
+                            <button
+                              type="button"
+                              onClick={() => router.push("/")}
+                              className="mt-4 text-xs font-medium text-deep/50 hover:text-deep hover:underline underline-offset-4 transition-colors cursor-pointer"
+                            >
+                              I&apos;ll pay later
+                            </button>
+                          </>
+                        ) : (
+                          <>
+                            <Button onClick={() => router.push("/")} className="px-8">
+                              Return to home
+                            </Button>
+                            <button
+                              type="button"
+                              onClick={() => router.push("/packages")}
+                              className="mt-4 text-xs font-medium text-deep/50 hover:text-deep hover:underline underline-offset-4 transition-colors cursor-pointer"
+                            >
+                              Browse packages →
+                            </button>
+                          </>
+                        )}
                       </motion.div>
                     )}
                   </AnimatePresence>
