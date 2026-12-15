@@ -23,6 +23,12 @@ export async function POST(req: NextRequest) {
 
     // Revalidate primary pages
     revalidatePath("/", "page");
+    revalidatePath("/about", "page");
+    revalidatePath("/projects", "page");
+    revalidatePath("/gallery", "page");
+    revalidatePath("/governance", "page");
+    revalidatePath("/contact", "page");
+    revalidatePath("/congress", "page");
     revalidatePath("/press", "page");
     revalidatePath("/sponsorship", "page");
 

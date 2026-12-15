@@ -7,7 +7,7 @@ import { dataset, projectId } from "./sanity/env";
 export default defineConfig({
   basePath: "/studio",
   name: "dwmtf_studio",
-  title: "Blue Mind Congress CMS",
+  title: "DWMTF & Blue Mind Congress CMS",
   projectId: projectId || "placeholder-project-id",
   dataset: dataset || "production",
   plugins: [structureTool(), visionTool()],

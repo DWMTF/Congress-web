@@ -2,9 +2,29 @@ import { defineField, defineType } from "sanity";
 
 export const homePage = defineType({
   name: "homePage",
-  title: "Home Page Headings",
+  title: "Congress Page Headings & Quick Links",
   type: "document",
   fields: [
+    defineField({
+      name: "congressBannerText",
+      title: "Congress Action Bar Summary Text",
+      type: "string",
+    }),
+    defineField({
+      name: "congressQuickLinks",
+      title: "Congress Action Bar Links",
+      type: "array",
+      of: [
+        {
+          type: "object",
+          fields: [
+            defineField({ name: "label", title: "Label", type: "string", validation: (r) => r.required() }),
+            defineField({ name: "href", title: "URL Path", type: "string", validation: (r) => r.required() }),
+            defineField({ name: "isPrimary", title: "Primary Button Style?", type: "boolean", initialValue: false }),
+          ],
+        },
+      ],
+    }),
     // Neuroscience section
     defineField({
       name: "neuroscienceEyebrow",

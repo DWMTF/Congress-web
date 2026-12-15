@@ -1,5 +1,6 @@
 import PackagesSection from "@/components/Packages/PackagesSection";
 import Navbar from "@/components/Navbar";
+import Footer from "@/components/Footer";
 import { safeSanityFetch } from "@/sanity/lib/client";
 import { SITE_SETTINGS_QUERY, type SiteSettingsData } from "@/sanity/lib/queries";
 
@@ -15,9 +16,15 @@ export default async function PackagesPage() {
   );
 
   return (
-    <main className="min-h-screen bg-paper">
-      <Navbar title={settings?.title} logoUrl={settings?.logoUrl} />
-      <PackagesSection />
+    <main className="min-h-screen bg-paper flex flex-col">
+      <Navbar
+        title={settings?.organizationName || settings?.title}
+        logoUrl={settings?.logoUrl}
+      />
+      <div className="flex-1">
+        <PackagesSection />
+      </div>
+      <Footer settings={settings} />
     </main>
   );
 }
