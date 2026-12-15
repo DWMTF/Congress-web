@@ -8,9 +8,9 @@ export const siteSettings = defineType({
     // ── Brand & General ──────────────────────────────
     defineField({
       name: "title",
-      title: "Congress Title / Brand Name",
+      title: "Foundation / Site Brand Name",
       type: "string",
-      initialValue: "Blue Mind Congress 2027",
+      initialValue: "Deraniyagala Water Mountain Tourism Foundation",
       validation: (rule) => rule.required(),
     }),
     defineField({
@@ -32,14 +32,23 @@ export const siteSettings = defineType({
       name: "organizationName",
       title: "Organization Name",
       type: "string",
-      initialValue: "Water & Mountain Tourism Foundation",
+      initialValue: "Deraniyagala Water Mountain Tourism Foundation",
       validation: (rule) => rule.required(),
+    }),
+    defineField({
+      name: "registrationNumber",
+      title: "Official Registration Number",
+      type: "string",
+    }),
+    defineField({
+      name: "footerSubtitle",
+      title: "Footer Brand Subtitle",
+      type: "string",
     }),
     defineField({
       name: "footerCopyright",
       title: "Footer Copyright Text",
       type: "string",
-      initialValue: "© 2027 Water & Mountain Tourism Foundation. All rights reserved.",
     }),
 
     // ── Social Media Links ───────────────────────────
@@ -69,26 +78,26 @@ export const siteSettings = defineType({
       name: "contactEmail",
       title: "General Contact Email",
       type: "string",
-      initialValue: "hello@bluemindcongress.org",
+      initialValue: "info@bluemind.lk",
     }),
     defineField({
       name: "contactPhone",
-      title: "General Contact Phone",
+      title: "General Contact Phone / WhatsApp",
       type: "string",
-      initialValue: "+94 11 234 5678",
+      initialValue: "+94 XX XXX XXXX",
     }),
     defineField({
       name: "contactAddress",
       title: "Headquarters Physical Address",
       type: "text",
       rows: 3,
-      initialValue: "Water & Mountain Tourism Foundation\nKelani River Valley, Sri Lanka",
+      initialValue: "Deraniyagala, Sabaragamuwa Province, Sri Lanka",
     }),
     defineField({
       name: "mapLocationQuery",
       title: "Google Maps Location Query",
       type: "string",
-      initialValue: "Kelani River Valley, Sri Lanka",
+      initialValue: "Deraniyagala, Sabaragamuwa Province, Sri Lanka",
     }),
 
     // ── Newsletter Section Copy ──────────────────────

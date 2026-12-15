@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Geist, Geist_Mono, Manrope } from "next/font/google";
 import "./globals.css";
 import { safeSanityFetch } from "@/sanity/lib/client";
 import { SITE_SETTINGS_QUERY, type SiteSettingsData } from "@/sanity/lib/queries";
 import { CartProvider } from "@/lib/cart/context";
 import CartShell from "@/components/Cart/CartShell";
+import { MotionAppProvider } from "@/components/ui/MotionPrimitives";
+import BlueMindCursorLayer from "@/components/ui/BlueMindCursorLayer";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -16,6 +18,11 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
+const manrope = Manrope({
+  variable: "--font-manrope",
+  subsets: ["latin"],
+});
+
 export async function generateMetadata(): Promise<Metadata> {
   const settings = await safeSanityFetch<SiteSettingsData>(
     SITE_SETTINGS_QUERY,
@@ -23,7 +30,10 @@ export async function generateMetadata(): Promise<Metadata> {
     ["siteSettings"]
   );
 
-  const title = settings?.title || "Blue Mind Congress 2027";
+  const title =
+    settings?.organizationName ||
+    settings?.title ||
+    "Deraniyagala Water Mountain Tourism Foundation";
   const favicon = settings?.faviconUrl || "/images/wmtf.ico";
   const logo = settings?.logoUrl || "/images/wmtf.png";
 
@@ -32,7 +42,7 @@ export async function generateMetadata(): Promise<Metadata> {
       default: title,
       template: `%s — ${title}`,
     },
-    description: "Discover how water transforms the human mind. Blue Mind Congress 2027.",
+    description: title,
     icons: {
       icon: [
         { url: favicon },
@@ -51,13 +61,16 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
+      className={`${geistSans.variable} ${geistMono.variable} ${manrope.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">
-        <CartProvider>
-          {children}
-          <CartShell />
-        </CartProvider>
+        <MotionAppProvider>
+          <BlueMindCursorLayer />
+          <CartProvider>
+            {children}
+            <CartShell />
+          </CartProvider>
+        </MotionAppProvider>
       </body>
     </html>
   );
