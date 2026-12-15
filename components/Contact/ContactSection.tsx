@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { motion } from "framer-motion";
 import {
   Instagram,
   Facebook,
@@ -17,6 +18,7 @@ import {
 import { GlassCard } from "@/components/ui/GlassCard";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { TextInput } from "@/components/ui/FormField";
+import { MotionReveal } from "@/components/ui/MotionPrimitives";
 import Footer from "@/components/Footer";
 import type { SiteSettingsData } from "@/sanity/lib/queries";
 
@@ -96,112 +98,116 @@ export default function ContactSection({
     <section id="contact" className="relative w-full bg-paper pt-16 md:pt-20">
       <div className="px-6">
         {(heading?.eyebrow || heading?.title) && (
-          <SectionHeading
-            eyebrow={heading.eyebrow || ""}
-            title={heading.title || ""}
-            subtitle={heading.subtitle}
-            align="center"
-            className="mx-auto mb-10 md:mb-12"
-          />
+          <MotionReveal>
+            <SectionHeading
+              eyebrow={heading.eyebrow || ""}
+              title={heading.title || ""}
+              subtitle={heading.subtitle}
+              align="center"
+              className="mx-auto mb-10 md:mb-12"
+            />
+          </MotionReveal>
         )}
 
         <div className="max-w-5xl mx-auto grid md:grid-cols-2 gap-6 mb-14 md:mb-16">
           {/* Contact card */}
-          <GlassCard className="p-8 md:p-10">
-            {heading?.cardEyebrow && (
-              <p className="eyebrow text-teal mb-6">{heading.cardEyebrow}</p>
-            )}
-            <dl className="space-y-5">
-              {organizationName && (
-                <div className="flex items-start gap-3">
-                  <Building2 className="h-5 w-5 text-teal shrink-0 mt-0.5" />
-                  <div>
-                    <dt className="text-xs uppercase tracking-wider text-deep/50 mb-0.5">
-                      Organization
-                    </dt>
-                    <dd className="text-deep font-semibold">{organizationName}</dd>
-                  </div>
-                </div>
+          <MotionReveal>
+            <GlassCard className="h-full p-8 md:p-10 border border-deep/10 hover:border-teal/35">
+              {heading?.cardEyebrow && (
+                <p className="eyebrow text-teal mb-6">{heading.cardEyebrow}</p>
               )}
-
-              {contactAddress && (
-                <div className="flex items-start gap-3">
-                  <MapPin className="h-5 w-5 text-teal shrink-0 mt-0.5" />
-                  <div>
-                    <dt className="text-xs uppercase tracking-wider text-deep/50 mb-0.5">
-                      Location
-                    </dt>
-                    <dd className="text-deep font-medium whitespace-pre-line">
-                      {contactAddress}
-                    </dd>
+              <dl className="space-y-5">
+                {organizationName && (
+                  <div className="flex items-start gap-3">
+                    <Building2 className="h-5 w-5 text-teal shrink-0 mt-0.5" />
+                    <div>
+                      <dt className="text-xs uppercase tracking-wider text-deep/50 mb-0.5">
+                        Organization
+                      </dt>
+                      <dd className="text-deep font-semibold">{organizationName}</dd>
+                    </div>
                   </div>
-                </div>
-              )}
+                )}
 
-              {contactEmail && (
-                <div className="flex items-start gap-3">
-                  <Mail className="h-5 w-5 text-teal shrink-0 mt-0.5" />
-                  <div>
-                    <dt className="text-xs uppercase tracking-wider text-deep/50 mb-0.5">
-                      Email
-                    </dt>
-                    <dd className="text-deep font-medium">
-                      <a
-                        href={`mailto:${contactEmail}`}
-                        className="hover:underline hover:text-teal transition-colors"
-                      >
-                        {contactEmail}
-                      </a>
-                    </dd>
+                {contactAddress && (
+                  <div className="flex items-start gap-3">
+                    <MapPin className="h-5 w-5 text-teal shrink-0 mt-0.5" />
+                    <div>
+                      <dt className="text-xs uppercase tracking-wider text-deep/50 mb-0.5">
+                        Location
+                      </dt>
+                      <dd className="text-deep font-medium whitespace-pre-line">
+                        {contactAddress}
+                      </dd>
+                    </div>
                   </div>
-                </div>
-              )}
+                )}
 
-              {contactPhone && (
-                <div className="flex items-start gap-3">
-                  <Phone className="h-5 w-5 text-teal shrink-0 mt-0.5" />
-                  <div>
-                    <dt className="text-xs uppercase tracking-wider text-deep/50 mb-0.5">
-                      Phone / WhatsApp
-                    </dt>
-                    <dd className="text-deep font-medium">
-                      {contactPhone.includes("X") ? (
-                        <span>{contactPhone}</span>
-                      ) : (
+                {contactEmail && (
+                  <div className="flex items-start gap-3">
+                    <Mail className="h-5 w-5 text-teal shrink-0 mt-0.5" />
+                    <div>
+                      <dt className="text-xs uppercase tracking-wider text-deep/50 mb-0.5">
+                        Email
+                      </dt>
+                      <dd className="text-deep font-medium">
                         <a
-                          href={`tel:${contactPhone}`}
+                          href={`mailto:${contactEmail}`}
                           className="hover:underline hover:text-teal transition-colors"
                         >
-                          {contactPhone}
+                          {contactEmail}
                         </a>
-                      )}
-                    </dd>
+                      </dd>
+                    </div>
                   </div>
+                )}
+
+                {contactPhone && (
+                  <div className="flex items-start gap-3">
+                    <Phone className="h-5 w-5 text-teal shrink-0 mt-0.5" />
+                    <div>
+                      <dt className="text-xs uppercase tracking-wider text-deep/50 mb-0.5">
+                        Phone / WhatsApp
+                      </dt>
+                      <dd className="text-deep font-medium">
+                        {contactPhone.includes("X") ? (
+                          <span>{contactPhone}</span>
+                        ) : (
+                          <a
+                            href={`tel:${contactPhone}`}
+                            className="hover:underline hover:text-teal transition-colors"
+                          >
+                            {contactPhone}
+                          </a>
+                        )}
+                      </dd>
+                    </div>
+                  </div>
+                )}
+              </dl>
+
+              {socialLinks.length > 0 && (
+                <div className="flex items-center gap-3 mt-8 pt-6 border-t border-deep/10">
+                  {socialLinks.map(({ icon: Icon, url, label }) => (
+                    <a
+                      key={label}
+                      href={url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label={label}
+                      className="flex h-10 w-10 items-center justify-center rounded-full border border-deep/15 text-deep/70 hover:text-teal hover:border-teal/50 hover:-translate-y-0.5 hover:shadow-md hover:shadow-teal/15 transition-all duration-200"
+                    >
+                      <Icon className="h-4 w-4" />
+                    </a>
+                  ))}
                 </div>
               )}
-            </dl>
-
-            {socialLinks.length > 0 && (
-              <div className="flex items-center gap-3 mt-8 pt-6 border-t border-deep/10">
-                {socialLinks.map(({ icon: Icon, url, label }) => (
-                  <a
-                    key={label}
-                    href={url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label={label}
-                    className="flex h-10 w-10 items-center justify-center rounded-full border border-deep/15 text-deep/70 hover:text-teal hover:border-teal/40 transition-colors"
-                  >
-                    <Icon className="h-4 w-4" />
-                  </a>
-                ))}
-              </div>
-            )}
-          </GlassCard>
+            </GlassCard>
+          </MotionReveal>
 
           {/* Newsletter + map */}
-          <div className="flex flex-col gap-6">
-            <GlassCard className="p-8 md:p-10">
+          <MotionReveal delay={0.08} className="flex flex-col gap-6">
+            <GlassCard className="p-8 md:p-10 border border-deep/10 hover:border-teal/35">
               {settings?.newsletterEyebrow && (
                 <p className="eyebrow text-teal mb-4">
                   {settings.newsletterEyebrow}
@@ -214,14 +220,20 @@ export default function ContactSection({
               )}
 
               {subscribed ? (
-                <div className="flex items-center gap-3 p-4 bg-teal/10 border border-teal/20 rounded-2xl text-deep animate-in fade-in zoom-in duration-200">
-                  <span className="flex h-7 w-7 items-center justify-center rounded-full bg-teal text-paper shrink-0">
-                    <Check className="h-4 w-4" />
+                <motion.div
+                  initial={{ opacity: 0, scale: 0.94 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  transition={{ type: "spring", stiffness: 320, damping: 24 }}
+                  className="flex items-center gap-3 p-4 bg-teal/10 border border-teal/25 rounded-2xl text-deep"
+                >
+                  <span className="relative flex h-7 w-7 items-center justify-center rounded-full bg-teal text-paper shrink-0">
+                    <span className="animate-pulse-ring absolute inset-0 rounded-full bg-teal" />
+                    <Check className="relative h-4 w-4" />
                   </span>
                   <p className="text-sm font-medium">
                     {settings?.newsletterSuccessMessage || "Thank you for subscribing."}
                   </p>
-                </div>
+                </motion.div>
               ) : (
                 <div className="space-y-3">
                   <form onSubmit={handleSubmit} className="flex gap-3">
@@ -241,7 +253,7 @@ export default function ContactSection({
                       type="submit"
                       disabled={loading}
                       aria-label="Subscribe"
-                      className="flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-full bg-deep text-paper hover:bg-deep/90 disabled:opacity-50 transition-colors cursor-pointer"
+                      className="flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-full bg-deep text-paper hover:bg-deep/90 hover:scale-105 active:scale-95 disabled:opacity-50 transition-all cursor-pointer"
                     >
                       {loading ? (
                         <Loader2 className="h-4 w-4 animate-spin" />
@@ -260,10 +272,10 @@ export default function ContactSection({
             </GlassCard>
 
             {mapQuery && (
-              <div className="flex-1 rounded-[2rem] overflow-hidden min-h-[200px] border border-deep/10">
+              <div className="flex-1 rounded-[2rem] overflow-hidden min-h-[200px] border border-deep/10 hover:border-teal/35 transition-colors">
                 <iframe
                   title="Location map"
-                  className="w-full h-full grayscale-[20%] opacity-90"
+                  className="w-full h-full grayscale-[20%] opacity-90 hover:grayscale-0 hover:opacity-100 transition-all duration-500"
                   style={{ minHeight: 200 }}
                   loading="lazy"
                   src={`https://maps.google.com/maps?q=${encodeURIComponent(
@@ -272,7 +284,7 @@ export default function ContactSection({
                 />
               </div>
             )}
-          </div>
+          </MotionReveal>
         </div>
       </div>
 

@@ -15,6 +15,9 @@ import { GlassCard } from "@/components/ui/GlassCard";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { IconBadge } from "@/components/ui/IconBadge";
 import { LinkButton } from "@/components/ui/Button";
+import BlueMindNeuralCanvas from "@/components/ui/BlueMindNeuralCanvas";
+import WaveDivider from "@/components/ui/WaveDivider";
+import { MotionReveal, ScrollDrawWave } from "@/components/ui/MotionPrimitives";
 import type { AboutPageData } from "@/sanity/lib/queries";
 
 const OBJECTIVE_ICON_MAP: Record<string, LucideIcon> = {
@@ -44,13 +47,14 @@ export default function AboutFoundationView({ data }: AboutFoundationViewProps) 
     <div className="bg-paper">
       {/* Page Header */}
       {data.heroTitle && (
-        <header className="relative overflow-hidden bg-deep text-paper py-20 md:py-28 px-6">
-          <div className="absolute inset-0 bg-gradient-to-br from-deep via-deep to-teal/30 opacity-90" />
+        <header className="relative overflow-hidden bg-deep text-paper pt-20 pb-28 md:pt-28 md:pb-36 px-6">
+          <div className="absolute inset-0 bg-gradient-to-br from-deep via-[#0a5472] to-teal/35 opacity-95" />
+          <BlueMindNeuralCanvas density={40} className="z-10" />
           <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.65 }}
-            className="relative z-10 max-w-4xl mx-auto text-center space-y-5"
+            initial={{ opacity: 0, y: 20, filter: "blur(5px)" }}
+            animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+            transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
+            className="relative z-20 max-w-4xl mx-auto text-center space-y-5"
           >
             {data.heroEyebrow && (
               <p className="eyebrow text-teal">{data.heroEyebrow}</p>
@@ -59,11 +63,12 @@ export default function AboutFoundationView({ data }: AboutFoundationViewProps) 
               {data.heroTitle}
             </h1>
             {data.heroSubtitle && (
-              <p className="text-paper/80 text-lg md:text-xl max-w-2xl mx-auto text-balance leading-relaxed">
+              <p className="text-paper/85 text-lg md:text-xl max-w-2xl mx-auto text-balance leading-relaxed">
                 {data.heroSubtitle}
               </p>
             )}
           </motion.div>
+          <WaveDivider />
         </header>
       )}
 
@@ -72,13 +77,8 @@ export default function AboutFoundationView({ data }: AboutFoundationViewProps) 
         <section className="py-16 md:py-24 px-6">
           <div className="max-w-6xl mx-auto grid lg:grid-cols-2 gap-8">
             {data.whoWeAreBody && (
-              <motion.div
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, margin: "-50px" }}
-                transition={{ duration: 0.55 }}
-              >
-                <GlassCard className="h-full p-8 md:p-10 space-y-5 border-deep/10">
+              <MotionReveal>
+                <GlassCard className="h-full p-8 md:p-10 space-y-5 border border-deep/10">
                   <div className="flex items-center gap-3">
                     <IconBadge icon={ShieldCheck} />
                     {data.whoWeAreEyebrow && (
@@ -94,17 +94,12 @@ export default function AboutFoundationView({ data }: AboutFoundationViewProps) 
                     {data.whoWeAreBody}
                   </p>
                 </GlassCard>
-              </motion.div>
+              </MotionReveal>
             )}
 
             {data.philosophyBody && (
-              <motion.div
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, margin: "-50px" }}
-                transition={{ duration: 0.55, delay: 0.1 }}
-              >
-                <GlassCard className="h-full p-8 md:p-10 space-y-5 border-deep/10 bg-gradient-to-br from-teal/[0.06] to-deep/[0.02]">
+              <MotionReveal delay={0.1}>
+                <GlassCard className="h-full p-8 md:p-10 space-y-5 border border-deep/10 bg-gradient-to-br from-teal/[0.06] to-deep/[0.02]">
                   <div className="flex items-center gap-3">
                     <IconBadge icon={Sparkles} />
                     {data.philosophyEyebrow && (
@@ -120,7 +115,7 @@ export default function AboutFoundationView({ data }: AboutFoundationViewProps) 
                     {data.philosophyBody}
                   </p>
                 </GlassCard>
-              </motion.div>
+              </MotionReveal>
             )}
           </div>
         </section>
@@ -129,22 +124,23 @@ export default function AboutFoundationView({ data }: AboutFoundationViewProps) 
       {/* Our Vision */}
       {data.visionBody && (
         <section className="py-6 md:py-10 px-6">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, margin: "-50px" }}
-            transition={{ duration: 0.6 }}
-            className="max-w-5xl mx-auto"
-          >
-            <GlassCard className="p-8 md:p-14 text-center bg-gradient-to-b from-deep/[0.04] to-teal/[0.06] border-deep/10 space-y-4">
-              {data.visionTitle && (
-                <p className="eyebrow text-teal">{data.visionTitle}</p>
-              )}
-              <blockquote className="font-display font-medium text-2xl md:text-3xl text-deep leading-snug text-balance max-w-4xl mx-auto">
-                &ldquo;{data.visionBody}&rdquo;
-              </blockquote>
+          <ScrollDrawWave className="mb-4" />
+          <MotionReveal className="max-w-5xl mx-auto">
+            <GlassCard
+              tone="deep"
+              className="p-8 md:p-14 text-center text-paper shadow-xl shadow-deep/15"
+            >
+              <BlueMindNeuralCanvas density={24} className="opacity-65" />
+              <div className="relative z-10 space-y-4">
+                {data.visionTitle && (
+                  <p className="eyebrow text-teal">{data.visionTitle}</p>
+                )}
+                <blockquote className="font-display font-medium text-2xl md:text-3xl text-paper leading-snug text-balance max-w-4xl mx-auto">
+                  &ldquo;{data.visionBody}&rdquo;
+                </blockquote>
+              </div>
             </GlassCard>
-          </motion.div>
+          </MotionReveal>
         </section>
       )}
 
@@ -153,13 +149,15 @@ export default function AboutFoundationView({ data }: AboutFoundationViewProps) 
         <section className="py-16 md:py-24 px-6">
           <div className="max-w-6xl mx-auto space-y-12">
             {(data.missionEyebrow || data.missionTitle) && (
-              <SectionHeading
-                eyebrow={data.missionEyebrow || ""}
-                title={data.missionTitle || ""}
-                subtitle={data.missionSubtitle}
-                align="center"
-                className="mx-auto"
-              />
+              <MotionReveal>
+                <SectionHeading
+                  eyebrow={data.missionEyebrow || ""}
+                  title={data.missionTitle || ""}
+                  subtitle={data.missionSubtitle}
+                  align="center"
+                  className="mx-auto"
+                />
+              </MotionReveal>
             )}
 
             {objectives.length > 0 && (
@@ -171,18 +169,15 @@ export default function AboutFoundationView({ data }: AboutFoundationViewProps) 
                   const numberLabel = obj.number || String(idx + 1).padStart(2, "0");
 
                   return (
-                    <motion.div
+                    <MotionReveal
                       key={obj._key || `${obj.title}-${idx}`}
-                      initial={{ opacity: 0, y: 20 }}
-                      whileInView={{ opacity: 1, y: 0 }}
-                      viewport={{ once: true, margin: "-40px" }}
-                      transition={{ duration: 0.5, delay: idx * 0.06 }}
+                      delay={idx * 0.06}
                     >
-                      <GlassCard className="h-full p-8 flex flex-col justify-between border-deep/10 hover:border-teal/35 transition-colors">
+                      <GlassCard className="h-full p-8 flex flex-col justify-between border border-deep/10 hover:border-teal/40">
                         <div>
                           <div className="flex items-center justify-between mb-6">
                             <IconBadge icon={Icon} />
-                            <span className="font-display text-3xl font-semibold text-deep/15">
+                            <span className="font-display text-3xl font-semibold text-deep/15 transition-colors duration-300 group-hover:text-teal/45">
                               {numberLabel}
                             </span>
                           </div>
@@ -194,14 +189,14 @@ export default function AboutFoundationView({ data }: AboutFoundationViewProps) 
                           </p>
                         </div>
                       </GlassCard>
-                    </motion.div>
+                    </MotionReveal>
                   );
                 })}
               </div>
             )}
 
             {(data.primaryCtaLabel || data.secondaryCtaLabel) && (
-              <div className="pt-6 flex flex-wrap items-center justify-center gap-4">
+              <MotionReveal delay={0.1} className="pt-6 flex flex-wrap items-center justify-center gap-4">
                 {data.primaryCtaLabel && data.primaryCtaHref && (
                   <LinkButton href={data.primaryCtaHref} variant="primary">
                     {data.primaryCtaLabel}
@@ -212,7 +207,7 @@ export default function AboutFoundationView({ data }: AboutFoundationViewProps) 
                     {data.secondaryCtaLabel}
                   </LinkButton>
                 )}
-              </div>
+              </MotionReveal>
             )}
           </div>
         </section>

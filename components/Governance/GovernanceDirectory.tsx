@@ -5,6 +5,9 @@ import { motion } from "framer-motion";
 import { Shield, Briefcase, GraduationCap, User } from "lucide-react";
 import { GlassCard } from "@/components/ui/GlassCard";
 import { IconBadge } from "@/components/ui/IconBadge";
+import BlueMindNeuralCanvas from "@/components/ui/BlueMindNeuralCanvas";
+import WaveDivider from "@/components/ui/WaveDivider";
+import { MotionReveal } from "@/components/ui/MotionPrimitives";
 import { urlForImage } from "@/sanity/lib/image";
 import type { GovernancePageData, LeadershipMemberData } from "@/sanity/lib/queries";
 
@@ -31,13 +34,14 @@ export default function GovernanceDirectory({
     <div className="bg-paper">
       {/* Header */}
       {pageData?.heroTitle && (
-        <header className="relative overflow-hidden bg-deep text-paper py-20 md:py-28 px-6">
-          <div className="absolute inset-0 bg-gradient-to-br from-deep via-deep to-teal/30 opacity-90" />
+        <header className="relative overflow-hidden bg-deep text-paper pt-20 pb-28 md:pt-28 md:pb-36 px-6">
+          <div className="absolute inset-0 bg-gradient-to-br from-deep via-[#0a5472] to-teal/35 opacity-95" />
+          <BlueMindNeuralCanvas density={40} className="z-10" />
           <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.65 }}
-            className="relative z-10 max-w-4xl mx-auto text-center space-y-5"
+            initial={{ opacity: 0, y: 20, filter: "blur(5px)" }}
+            animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+            transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
+            className="relative z-20 max-w-4xl mx-auto text-center space-y-5"
           >
             {pageData.heroEyebrow && (
               <p className="eyebrow text-teal">{pageData.heroEyebrow}</p>
@@ -46,11 +50,12 @@ export default function GovernanceDirectory({
               {pageData.heroTitle}
             </h1>
             {pageData.heroSubtitle && (
-              <p className="text-paper/80 text-lg md:text-xl max-w-2xl mx-auto text-balance leading-relaxed">
+              <p className="text-paper/85 text-lg md:text-xl max-w-2xl mx-auto text-balance leading-relaxed">
                 {pageData.heroSubtitle}
               </p>
             )}
           </motion.div>
+          <WaveDivider />
         </header>
       )}
 
@@ -58,7 +63,7 @@ export default function GovernanceDirectory({
         {/* 1. Board of Directors (Executive Committee) */}
         {(executives.length > 0 || pageData?.executiveTitle) && (
           <section className="space-y-8">
-            <div className="max-w-3xl space-y-3">
+            <MotionReveal className="group max-w-3xl space-y-3">
               <div className="flex items-center gap-3">
                 <IconBadge icon={Shield} />
                 {pageData?.executiveEyebrow && (
@@ -75,7 +80,7 @@ export default function GovernanceDirectory({
                   {pageData.executiveDescription}
                 </p>
               )}
-            </div>
+            </MotionReveal>
 
             {executives.length > 0 && (
               <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -85,16 +90,10 @@ export default function GovernanceDirectory({
                     : null;
 
                   return (
-                    <motion.div
-                      key={member._id}
-                      initial={{ opacity: 0, y: 18 }}
-                      whileInView={{ opacity: 1, y: 0 }}
-                      viewport={{ once: true }}
-                      transition={{ duration: 0.45, delay: idx * 0.06 }}
-                    >
-                      <GlassCard className="h-full p-7 border-deep/10 flex flex-col gap-5">
+                    <MotionReveal key={member._id} delay={idx * 0.06}>
+                      <GlassCard className="h-full p-7 border border-deep/10 hover:border-teal/40 flex flex-col gap-5">
                         <div className="flex items-center gap-4">
-                          <div className="relative h-16 w-16 rounded-2xl overflow-hidden bg-deep/5 border border-deep/10 flex items-center justify-center shrink-0">
+                          <div className="relative h-16 w-16 rounded-2xl overflow-hidden bg-deep/5 border border-deep/10 group-hover:border-teal/40 transition-colors flex items-center justify-center shrink-0">
                             {photoUrl ? (
                               <Image
                                 src={photoUrl}
@@ -104,7 +103,7 @@ export default function GovernanceDirectory({
                                 sizes="64px"
                               />
                             ) : (
-                              <User className="h-7 w-7 text-deep/30" />
+                              <User className="h-7 w-7 text-deep/30 group-hover:text-teal transition-colors" />
                             )}
                           </div>
                           <div>
@@ -123,7 +122,7 @@ export default function GovernanceDirectory({
                           </p>
                         )}
                       </GlassCard>
-                    </motion.div>
+                    </MotionReveal>
                   );
                 })}
               </div>
@@ -134,7 +133,7 @@ export default function GovernanceDirectory({
         {/* 2. Management Committee */}
         {(management.length > 0 || pageData?.managementTitle) && (
           <section className="space-y-8 border-t border-deep/10 pt-16">
-            <div className="max-w-3xl space-y-3">
+            <MotionReveal className="group max-w-3xl space-y-3">
               <div className="flex items-center gap-3">
                 <IconBadge icon={Briefcase} />
                 {pageData?.managementEyebrow && (
@@ -151,42 +150,44 @@ export default function GovernanceDirectory({
                   {pageData.managementDescription}
                 </p>
               )}
-            </div>
+            </MotionReveal>
 
             {management.length > 0 && (
               <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
-                {management.map((member) => {
+                {management.map((member, idx) => {
                   const photoUrl = member.photo
                     ? urlForImage(member.photo)?.url()
                     : null;
 
                   return (
-                    <GlassCard key={member._id} className="p-7 border-deep/10 space-y-3">
-                      {photoUrl && (
-                        <div className="relative h-14 w-14 rounded-2xl overflow-hidden bg-deep/5">
-                          <Image
-                            src={photoUrl}
-                            alt={member.name}
-                            fill
-                            className="object-cover"
-                            sizes="56px"
-                          />
+                    <MotionReveal key={member._id} delay={idx * 0.06}>
+                      <GlassCard className="h-full p-7 border border-deep/10 hover:border-teal/40 space-y-3">
+                        {photoUrl && (
+                          <div className="relative h-14 w-14 rounded-2xl overflow-hidden bg-deep/5">
+                            <Image
+                              src={photoUrl}
+                              alt={member.name}
+                              fill
+                              className="object-cover"
+                              sizes="56px"
+                            />
+                          </div>
+                        )}
+                        <div>
+                          <p className="text-xs font-semibold uppercase tracking-wider text-teal">
+                            {member.role}
+                          </p>
+                          <h3 className="font-display font-semibold text-lg text-deep mt-1">
+                            {member.name}
+                          </h3>
                         </div>
-                      )}
-                      <div>
-                        <p className="text-xs font-semibold uppercase tracking-wider text-teal">
-                          {member.role}
-                        </p>
-                        <h3 className="font-display font-semibold text-lg text-deep mt-1">
-                          {member.name}
-                        </h3>
-                      </div>
-                      {member.affiliation && (
-                        <p className="text-sm text-deep/65 leading-relaxed">
-                          {member.affiliation}
-                        </p>
-                      )}
-                    </GlassCard>
+                        {member.affiliation && (
+                          <p className="text-sm text-deep/65 leading-relaxed">
+                            {member.affiliation}
+                          </p>
+                        )}
+                      </GlassCard>
+                    </MotionReveal>
                   );
                 })}
               </div>
@@ -197,7 +198,7 @@ export default function GovernanceDirectory({
         {/* 3. Advisory Board */}
         {(advisory.length > 0 || pageData?.advisoryTitle) && (
           <section className="space-y-8 border-t border-deep/10 pt-16">
-            <div className="max-w-3xl space-y-3">
+            <MotionReveal className="group max-w-3xl space-y-3">
               <div className="flex items-center gap-3">
                 <IconBadge icon={GraduationCap} />
                 {pageData?.advisoryEyebrow && (
@@ -214,47 +215,46 @@ export default function GovernanceDirectory({
                   {pageData.advisoryDescription}
                 </p>
               )}
-            </div>
+            </MotionReveal>
 
             {advisory.length > 0 && (
               <div className="grid sm:grid-cols-2 gap-6">
-                {advisory.map((member) => {
+                {advisory.map((member, idx) => {
                   const photoUrl = member.photo
                     ? urlForImage(member.photo)?.url()
                     : null;
 
                   return (
-                    <GlassCard
-                      key={member._id}
-                      className="p-7 border-deep/10 bg-gradient-to-br from-teal/[0.04] to-transparent space-y-2.5"
-                    >
-                      <div className="flex items-center gap-4">
-                        {photoUrl && (
-                          <div className="relative h-14 w-14 rounded-2xl overflow-hidden bg-deep/5 shrink-0">
-                            <Image
-                              src={photoUrl}
-                              alt={member.name}
-                              fill
-                              className="object-cover"
-                              sizes="56px"
-                            />
+                    <MotionReveal key={member._id} delay={idx * 0.06}>
+                      <GlassCard className="h-full p-7 border border-deep/10 hover:border-teal/40 bg-gradient-to-br from-teal/[0.04] to-transparent space-y-2.5">
+                        <div className="flex items-center gap-4">
+                          {photoUrl && (
+                            <div className="relative h-14 w-14 rounded-2xl overflow-hidden bg-deep/5 shrink-0">
+                              <Image
+                                src={photoUrl}
+                                alt={member.name}
+                                fill
+                                className="object-cover"
+                                sizes="56px"
+                              />
+                            </div>
+                          )}
+                          <div>
+                            <p className="text-xs font-semibold uppercase tracking-wider text-teal">
+                              {member.role}
+                            </p>
+                            <h3 className="font-display font-semibold text-xl text-deep">
+                              {member.name}
+                            </h3>
                           </div>
-                        )}
-                        <div>
-                          <p className="text-xs font-semibold uppercase tracking-wider text-teal">
-                            {member.role}
-                          </p>
-                          <h3 className="font-display font-semibold text-xl text-deep">
-                            {member.name}
-                          </h3>
                         </div>
-                      </div>
-                      {member.affiliation && (
-                        <p className="text-sm md:text-base text-deep/70 leading-relaxed">
-                          {member.affiliation}
-                        </p>
-                      )}
-                    </GlassCard>
+                        {member.affiliation && (
+                          <p className="text-sm md:text-base text-deep/70 leading-relaxed">
+                            {member.affiliation}
+                          </p>
+                        )}
+                      </GlassCard>
+                    </MotionReveal>
                   );
                 })}
               </div>

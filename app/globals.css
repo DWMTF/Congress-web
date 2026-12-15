@@ -70,6 +70,43 @@
   }
 }
 
+@keyframes wave-drift {
+  0%,
+  100% {
+    transform: translateX(0) translateY(0);
+  }
+  50% {
+    transform: translateX(-18px) translateY(3px);
+  }
+}
+
+@keyframes pulse-ring {
+  0% {
+    transform: scale(0.85);
+    opacity: 0.75;
+  }
+  70% {
+    transform: scale(2.1);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(2.1);
+    opacity: 0;
+  }
+}
+
+.animate-wave-slow {
+  animation: wave-drift 9s ease-in-out infinite;
+}
+
+.animate-wave-slower {
+  animation: wave-drift 14s ease-in-out infinite reverse;
+}
+
+.animate-pulse-ring {
+  animation: pulse-ring 2.4s cubic-bezier(0.2, 0.7, 0.3, 1) infinite;
+}
+
 
 /* =========================================================
    Root Variables
@@ -129,43 +166,50 @@ body {
    Glass System
    ========================================================= */
 
-.glass {
-  background: rgba(255, 255, 255, 0.14);
-  backdrop-filter: blur(18px) saturate(140%);
-  -webkit-backdrop-filter: blur(18px) saturate(140%);
-  border: 1px solid rgba(255, 255, 255, 0.35);
-}
+@layer components {
+  .glass {
+    background-color: rgba(255, 255, 255, 0.14);
+    backdrop-filter: blur(18px) saturate(140%);
+    -webkit-backdrop-filter: blur(18px) saturate(140%);
+    border: 1px solid rgba(255, 255, 255, 0.35);
+  }
 
-.glass-on-white {
-  background: rgba(10, 77, 104, 0.04);
-  backdrop-filter: blur(14px) saturate(120%);
-  -webkit-backdrop-filter: blur(14px) saturate(120%);
-  border: 1px solid rgba(10, 77, 104, 0.1);
-}
+  .glass-on-white {
+    background-color: rgba(10, 77, 104, 0.04);
+    backdrop-filter: blur(14px) saturate(120%);
+    -webkit-backdrop-filter: blur(14px) saturate(120%);
+    border: 1px solid rgba(10, 77, 104, 0.1);
+  }
 
-.glass-highlight {
-  position: relative;
-  overflow: hidden;
-}
+  .glass-deep {
+    background: linear-gradient(135deg, #0a4d68 0%, #0b5978 52%, #07374b 100%);
+    border: 1px solid rgba(58, 175, 169, 0.28);
+  }
 
-.glass-highlight::before {
-  content: "";
-  position: absolute;
-  inset: -40% -40% auto auto;
-  width: 60%;
-  height: 60%;
-  background: radial-gradient(
-    circle,
-    rgba(255, 255, 255, 0.55),
-    transparent 70%
-  );
-  opacity: 0;
-  transition: opacity 0.5s ease;
-  pointer-events: none;
-}
+  .glass-highlight {
+    position: relative;
+    overflow: hidden;
+  }
 
-.glass-highlight:hover::before {
-  opacity: 1;
+  .glass-highlight::before {
+    content: "";
+    position: absolute;
+    inset: -40% -40% auto auto;
+    width: 60%;
+    height: 60%;
+    background: radial-gradient(
+      circle,
+      rgba(255, 255, 255, 0.55),
+      transparent 70%
+    );
+    opacity: 0;
+    transition: opacity 0.5s ease;
+    pointer-events: none;
+  }
+
+  .glass-highlight:hover::before {
+    opacity: 1;
+  }
 }
 
 

@@ -63,15 +63,15 @@ export default async function CongressPage() {
       <Hero data={heroData} />
 
       {(pageData?.congressBannerText || quickLinks.length > 0) && (
-        <section className="border-b border-deep/10 bg-deep/[0.02] px-6 py-5">
-          <div className="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-4">
+        <section className="border-b border-deep/10 bg-deep/[0.02] px-6 py-6">
+          <div className="max-w-5xl mx-auto flex flex-col items-center text-center gap-4">
             {pageData?.congressBannerText && (
               <p className="text-sm font-medium text-deep/80">
                 {pageData.congressBannerText}
               </p>
             )}
             {quickLinks.length > 0 && (
-              <div className="flex flex-wrap items-center gap-3">
+              <div className="flex flex-wrap items-center justify-center gap-3">
                 {quickLinks.map((item) => (
                   <LinkButton
                     key={item._key || item.href}

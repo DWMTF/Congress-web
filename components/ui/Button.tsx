@@ -4,10 +4,13 @@ import { cn } from "@/lib/utils";
 type Variant = "primary" | "secondary" | "glass" | "ghost";
 
 const VARIANT_CLASSES: Record<Variant, string> = {
-  primary: "bg-deep text-paper hover:bg-deep/90",
-  secondary: "bg-paper text-deep hover:bg-paper/90",
-  glass: "glass text-paper hover:bg-white/20",
-  ghost: "border border-deep/15 text-deep hover:bg-deep/5",
+  primary:
+    "bg-deep text-paper hover:bg-deep/90 hover:shadow-lg hover:shadow-deep/15",
+  secondary:
+    "bg-paper text-deep hover:bg-paper/95 hover:shadow-lg hover:shadow-teal/20",
+  glass: "glass text-paper hover:bg-white/20 hover:border-teal/40",
+  ghost:
+    "border border-deep/15 text-deep hover:bg-deep/5 hover:border-teal/40",
 };
 
 interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
@@ -23,7 +26,7 @@ interface LinkButtonProps extends React.AnchorHTMLAttributes<HTMLAnchorElement> 
 }
 
 const base =
-  "inline-flex items-center justify-center rounded-full font-medium px-8 py-3.5 transition-colors disabled:opacity-30 disabled:pointer-events-none";
+  "inline-flex items-center justify-center rounded-full font-medium px-8 py-3.5 transition-all duration-200 hover:-translate-y-0.5 active:scale-[0.97] disabled:opacity-30 disabled:pointer-events-none cursor-pointer";
 
 export function Button({ variant = "primary", className, ...props }: ButtonProps) {
   return (

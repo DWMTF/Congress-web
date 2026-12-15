@@ -26,7 +26,7 @@ export default function Footer({ settings }: FooterProps) {
   ].filter((s) => Boolean(s.url));
 
   return (
-    <footer className="border-t border-deep/10 bg-paper py-10 px-6">
+    <footer className="relative border-t border-deep/10 bg-paper py-10 px-6">
       <div className="max-w-6xl mx-auto space-y-8">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
           <div className="flex items-center gap-3">
@@ -44,37 +44,42 @@ export default function Footer({ settings }: FooterProps) {
                 </p>
               )}
               {settings?.footerSubtitle && (
-                <p className="text-xs text-deep/55">{settings.footerSubtitle}</p>
+                <p className="text-xs text-deep/55 mt-0.5">
+                  {settings.footerSubtitle}
+                </p>
               )}
             </div>
           </div>
 
           <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-sm text-deep/65">
-            <Link href="/about" className="hover:text-deep transition-colors">
+            <Link href="/about" className="hover:text-teal transition-colors">
               About Us
             </Link>
-            <Link href="/projects" className="hover:text-deep transition-colors">
+            <Link href="/projects" className="hover:text-teal transition-colors">
               Our Projects
             </Link>
-            <Link href="/gallery" className="hover:text-deep transition-colors">
+            <Link href="/gallery" className="hover:text-teal transition-colors">
               Gallery
             </Link>
-            <Link href="/governance" className="hover:text-deep transition-colors">
+            <Link href="/governance" className="hover:text-teal transition-colors">
               Governance
             </Link>
-            <Link href="/congress" className="hover:text-teal text-deep font-medium transition-colors">
+            <Link
+              href="/congress"
+              className="hover:text-teal text-deep font-medium transition-colors"
+            >
               Blue Mind Congress 2027
             </Link>
-            <Link href="/sponsorship" className="hover:text-deep transition-colors">
+            <Link href="/sponsorship" className="hover:text-teal transition-colors">
               Sponsorship
             </Link>
-            <Link href="/press" className="hover:text-deep transition-colors">
+            <Link href="/press" className="hover:text-teal transition-colors">
               Press
             </Link>
-            <Link href="/register" className="hover:text-deep transition-colors">
+            <Link href="/register" className="hover:text-teal transition-colors">
               Register
             </Link>
-            <Link href="/contact" className="hover:text-deep transition-colors">
+            <Link href="/contact" className="hover:text-teal transition-colors">
               Contact Us
             </Link>
           </div>
@@ -97,7 +102,7 @@ export default function Footer({ settings }: FooterProps) {
                     target="_blank"
                     rel="noopener noreferrer"
                     aria-label={label}
-                    className="flex h-9 w-9 items-center justify-center rounded-full border border-deep/15 text-deep/65 hover:text-teal hover:border-teal/40 transition-colors"
+                    className="flex h-9 w-9 items-center justify-center rounded-full border border-deep/15 text-deep/65 hover:text-teal hover:border-teal/50 hover:-translate-y-0.5 hover:shadow-md hover:shadow-teal/15 transition-all duration-200"
                   >
                     <Icon className="h-4 w-4" />
                   </a>

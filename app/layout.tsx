@@ -5,6 +5,8 @@ import { safeSanityFetch } from "@/sanity/lib/client";
 import { SITE_SETTINGS_QUERY, type SiteSettingsData } from "@/sanity/lib/queries";
 import { CartProvider } from "@/lib/cart/context";
 import CartShell from "@/components/Cart/CartShell";
+import { MotionAppProvider } from "@/components/ui/MotionPrimitives";
+import BlueMindCursorLayer from "@/components/ui/BlueMindCursorLayer";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -62,10 +64,13 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`${geistSans.variable} ${geistMono.variable} ${manrope.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">
-        <CartProvider>
-          {children}
-          <CartShell />
-        </CartProvider>
+        <MotionAppProvider>
+          <BlueMindCursorLayer />
+          <CartProvider>
+            {children}
+            <CartShell />
+          </CartProvider>
+        </MotionAppProvider>
       </body>
     </html>
   );
